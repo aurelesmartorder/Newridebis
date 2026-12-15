@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 
+import { AdaptiveProgram } from "./AdaptiveProgram";
 import { CoachingJournal } from "./CoachingJournal";
 import { command, Header } from "./shared";
 import type { WorkspaceModel } from "./model";
@@ -212,6 +213,7 @@ export function AliPage({ model }: { model: WorkspaceModel }) {
           {deleteThread&&<div className="ali-delete-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setDeleteThread(null)}}><section className="ali-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ali-delete-title"><h2 id="ali-delete-title">Supprimer cette discussion ?</h2><p>« {deleteThread.title} » et ses messages seront supprimés de votre historique. Cette action est définitive.</p><div><button type="button" className="studio-secondary" onClick={()=>setDeleteThread(null)}>Annuler</button><button type="button" className="ali-delete-confirm" onClick={()=>{command("chat-delete",undefined,deleteThread.id);if(selectedThreadId===deleteThread.id)setSelectedThreadId("");setDeleteThread(null)}}><Trash2 size={16}/> Supprimer</button></div></section></div>}
         </section>
       )}
+      {section === "program" && <AdaptiveProgram />}
       {section === "program" && (
         <div className="studio-two">
           <section className="studio-panel">
