@@ -1,8 +1,17 @@
+export const coachingGoals = ["rythme", "transitions", "direction"] as const;
+export type CoachingGoal = typeof coachingGoals[number];
+export type DuoGoal = { goal: CoachingGoal; sessionsPerWeek: 1 | 2 | 3 };
+export function isDuoGoal(value: unknown): value is DuoGoal {
+  if (!value || typeof value !== "object") return false;
+  const p = value as DuoGoal;
+  return coachingGoals.includes(p.goal) && [1, 2, 3].includes(p.sessionsPerWeek);
+}
 export interface Horse {
   id: string;
   name: string;
   breed: string;
   birthYear: number | null;
+  coachingGoal?: DuoGoal;
 }
 export interface Session {
   id: string;
@@ -40,6 +49,7 @@ export const initialData: AppData = {
 export type Action =
   | { type: "horse/add"; horse: Horse }
   | { type: "horse/select"; id: string }
+  | { type: "horse/coaching-goal"; id: string; profile: DuoGoal }
   | { type: "favorite/toggle"; id: string }
   | { type: "profile/update"; name: string }
   | { type: "voice/set"; enabled: boolean }
@@ -73,6 +83,11 @@ export function reducer(state: AppData, action: Action): AppData {
       return state.horses.some((h) => h.id === action.id)
         ? { ...state, selectedHorseId: action.id }
         : state;
+    case "horse/coaching-goal":
+      if (!isDuoGoal(action.profile) || !state.horses.some(h => h.id === action.id)) return state;
+      return { ...state, horses: state.horses.map(h => h.id === action.id
+        ? { ...h, coachingGoal: { goal: action.profile.goal, sessionsPerWeek: action.profile.sessionsPerWeek } }
+        : h) };
     case "favorite/toggle":
       return {
         ...state,
@@ -158,7 +173,8 @@ export function parseStoredData(raw: string | null): AppData {
         typeof h.id === "string" &&
         typeof h.name === "string" &&
         typeof h.breed === "string" &&
-        (h.birthYear === null || Number.isInteger(h.birthYear)),
+        (h.birthYear === null || Number.isInteger(h.birthYear)) &&
+        (h.coachingGoal === undefined || isDuoGoal(h.coachingGoal)),
     )
   )
     throw new Error("Fiches invalides");
