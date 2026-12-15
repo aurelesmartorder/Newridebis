@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "../../app/Store";
 import { aliContext } from "../../lib/aliContext";
-import { buildAliPlan } from "../../lib/aliCoach";
 import { MediaPicker } from "../../components/MediaPicker";
 import { Link } from "react-router-dom";
 import {
@@ -25,7 +24,6 @@ import { command, Header } from "./shared";
 import type { WorkspaceModel } from "./model";
 export function AliPage({ model }: { model: WorkspaceModel }) {
   const {data:localData}=useStore();
-  const coachPlan=buildAliPlan(localData);
   const [shareContext,setShareContext]=useState(false);
   const sending=useRef(false);
   const [sentQuestion,setSentQuestion]=useState("");
@@ -214,42 +212,6 @@ export function AliPage({ model }: { model: WorkspaceModel }) {
         </section>
       )}
       {section === "program" && <AdaptiveProgram />}
-      {section === "program" && (
-        <div className="studio-two">
-          <section className="studio-panel">
-            <span className="ride-kicker">LE RYTHME DU DUO</span>
-            <h2>Préparer, pratiquer, observer.</h2>
-            <p>
-              Choisissez un exercice adapté à votre niveau et gardez une
-              intention simple pour la séance.
-            </p>
-            <article className="program-day" aria-live="polite">
-              <span>PLAN ALI · {coachPlan.horseName || "DUO À SÉLECTIONNER"}</span>
-              <h3>{coachPlan.priority}</h3>
-              <p>{coachPlan.evidenceLabel}</p>
-              <p><strong>{coachPlan.exercise?.title || "Choisir un exercice"}</strong><br />{coachPlan.nextStep}</p>
-              {coachPlan.criteria.length > 0 && <ul>{coachPlan.criteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>}
-              <p className="media-hint">{coachPlan.safetyNotice}</p>
-              {coachPlan.exercise && <Link className="studio-text-link" to={`/live?exercice=${encodeURIComponent(coachPlan.exercise.id)}`}>Préparer cet exercice <ArrowRight size={17} /></Link>}
-            </article>
-            <Link className="studio-dark" to="/exercices">
-              Explorer les exercices <ArrowRight size={18} />
-            </Link>
-            {state.program?.map((day, i) => (
-              <article className="program-day" key={i}>
-                <span>{day.day}</span>
-                <h3>{day.activity}</h3>
-                <p>{day.detail}</p>
-              </article>
-            ))}
-          </section>
-          <img
-            className="studio-portrait"
-            src="/photos/trail.webp"
-            alt="Cavalier sur un sentier forestier"
-          />
-        </div>
-      )}
       {section === "memory" && <CoachingJournal model={model}/>}
       {section === "video" && (
         <section className="studio-panel"><span className="ride-kicker">ALI / OBSERVER APRÈS LA SÉANCE</span><h2>Un autre angle de vue.</h2><MediaPicker kind="video" file={video} onChange={setVideo}/><p className="compat-note">L’analyse porte sur des images extraites de la vidéo, après enregistrement. Elle ne mesure pas des angles ou une boiterie et ne remplace pas un professionnel.</p><button className="studio-primary" disabled={!video || !state.authenticated || state.videoLoading} onClick={()=>{const frame=document.getElementById('newride-engine') as HTMLIFrameElement|null;frame?.contentWindow?.postMessage({type:'newride-v2-command',command:'video-analyze',file:video},location.origin)}}>{state.videoLoading ? 'Analyse en cours…' : 'Envoyer les images à ALI pour analyse'}</button>{!state.authenticated && <p>Connectez votre compte dans <Link to="/acces-test">Accès test</Link> pour demander une analyse.</p>}<p role="status">{state.videoProgress}</p>{state.videoReport?.summary && <article><h3>Retour d’ALI</h3><p>{state.videoReport.summary}</p><small>{state.videoReport.frameCount} images examinées · interprétation à vérifier avec votre enseignant</small></article>}</section>
